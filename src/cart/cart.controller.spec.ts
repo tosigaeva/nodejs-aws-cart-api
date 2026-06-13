@@ -3,6 +3,15 @@ import { CartController } from './cart.controller';
 import { OrderModule } from '../order/order.module';
 import { CartService } from './services';
 
+jest.mock('@nestjs/jwt', () => ({
+  JwtModule: {
+    register: jest.fn(() => ({})),
+  },
+  JwtService: jest.fn().mockImplementation(() => ({
+    sign: jest.fn(() => 'test-token'),
+  })),
+}));
+
 describe('CartController', () => {
   let controller: CartController;
 
