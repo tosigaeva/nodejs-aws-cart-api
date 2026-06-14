@@ -35,7 +35,7 @@ export class OrderService {
     try {
       const { rows } = await client.query(
         `
-          SELECT id, user_id, cart_id, payment, delivery, comments, status, total
+          SELECT id, user_id, cart_id, payment, delivery, comments, status, total, items
           FROM (
             SELECT
               o.id,
