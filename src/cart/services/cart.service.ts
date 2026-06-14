@@ -203,6 +203,7 @@ export class CartService {
       const cart = await this.findByUserIdWithClient(client, userId);
 
       if (!(cart && cart.items.length)) {
+        await client.query('ROLLBACK');
         return null;
       }
 

@@ -1,4 +1,23 @@
-CREATE TYPE cart_status AS ENUM ('OPEN', 'ORDERED');
+DO $$
+BEGIN
+  CREATE TYPE cart_status AS ENUM ('OPEN', 'ORDERED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  CREATE TYPE order_status AS ENUM (
+    'OPEN',
+    'APPROVED',
+    'CONFIRMED',
+    'SENT',
+    'COMPLETED',
+    'CANCELLED'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 CREATE TABLE IF NOT EXISTS users (
   id uuid PRIMARY KEY,
@@ -32,6 +51,6 @@ CREATE TABLE IF NOT EXISTS orders (
   payment jsonb,
   delivery jsonb,
   comments text,
-  status text NOT NULL,
+  status order_status NOT NULL,
   total numeric NOT NULL
 );

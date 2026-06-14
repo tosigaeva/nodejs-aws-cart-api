@@ -5,6 +5,7 @@ export type Order = {
   userId: string;
   cartId: string;
   payment: Payment;
+  address: Address;
   delivery: Address;
   comments: string;
   status: OrderStatus;

@@ -13,10 +13,12 @@ export class OrderService {
       userId: row.user_id,
       cartId: row.cart_id,
       payment: row.payment ?? {},
+      address: row.delivery ?? {},
       delivery: row.delivery ?? {},
       comments: row.comments ?? '',
       status: row.status,
       total: Number(row.total),
+      items: row.items ?? [],
       statusHistory: [
         {
           comment: row.comments ?? '',
@@ -34,7 +36,26 @@ export class OrderService {
       const { rows } = await client.query(
         `
           SELECT id, user_id, cart_id, payment, delivery, comments, status, total
-          FROM orders
+          FROM (
+            SELECT
+              o.id,
+              o.user_id,
+              o.cart_id,
+              o.payment,
+              o.delivery,
+              o.comments,
+              o.status,
+              o.total,
+              COALESCE(
+                json_agg(
+                  json_build_object('productId', ci.product_id, 'count', ci.count)
+                ) FILTER (WHERE ci.product_id IS NOT NULL),
+                '[]'::json
+              ) AS items
+            FROM orders o
+            LEFT JOIN cart_items ci ON ci.cart_id = o.cart_id
+            GROUP BY o.id
+          ) orders
           ORDER BY id
         `,
       );
@@ -51,9 +72,25 @@ export class OrderService {
     try {
       const { rows } = await client.query(
         `
-          SELECT id, user_id, cart_id, payment, delivery, comments, status, total
-          FROM orders
-          WHERE id = $1
+          SELECT
+            o.id,
+            o.user_id,
+            o.cart_id,
+            o.payment,
+            o.delivery,
+            o.comments,
+            o.status,
+            o.total,
+            COALESCE(
+              json_agg(
+                json_build_object('productId', ci.product_id, 'count', ci.count)
+              ) FILTER (WHERE ci.product_id IS NOT NULL),
+              '[]'::json
+            ) AS items
+          FROM orders o
+          LEFT JOIN cart_items ci ON ci.cart_id = o.cart_id
+          WHERE o.id = $1
+          GROUP BY o.id
         `,
         [orderId],
       );
@@ -140,6 +177,36 @@ export class OrderService {
           data.total,
         ],
       );
+    } finally {
+      client.release();
+    }
+  }
+
+  async updateStatus(orderId: string, status: OrderStatus, comment = '') {
+    const client = await getDbClient();
+
+    try {
+      const { rows } = await client.query(
+        `
+          UPDATE orders
+          SET status = $2, comments = $3
+          WHERE id = $1
+          RETURNING id, user_id, cart_id, payment, delivery, comments, status, total
+        `,
+        [orderId, status, comment],
+      );
+
+      return rows[0] ? this.mapOrder({ ...rows[0], items: [] }) : null;
+    } finally {
+      client.release();
+    }
+  }
+
+  async remove(orderId: string): Promise<void> {
+    const client = await getDbClient();
+
+    try {
+      await client.query('DELETE FROM orders WHERE id = $1', [orderId]);
     } finally {
       client.release();
     }

@@ -30,7 +30,7 @@ export class AuthService {
     const user = await this.usersService.findOne(name);
 
     if (user) {
-      return user;
+      return user.password === password ? user : null;
     }
 
     return this.usersService.createOne({ name, password });

@@ -81,7 +81,7 @@ VALUES
     '{}'::jsonb,
     '{"address":"Demo address","firstName":"Demo","lastName":"User","comment":"Seed order"}'::jsonb,
     'Seed order',
-    'ORDERED',
+    'OPEN',
     47
   )
 ON CONFLICT (id) DO NOTHING;

@@ -10,6 +10,7 @@ import {
   HttpCode,
   BadRequestException,
   Inject,
+  Param,
 } from '@nestjs/common';
 import { BasicAuthGuard } from '../auth';
 import { Order, OrderService } from '../order';
@@ -100,5 +101,27 @@ export class CartController {
   @Get('order')
   getOrder(): Promise<Order[]> {
     return this.orderService.getAll();
+  }
+
+  @UseGuards(BasicAuthGuard)
+  @Get('order/:id')
+  getOrderById(@Param('id') id: string): Promise<Order> {
+    return this.orderService.findById(id);
+  }
+
+  @UseGuards(BasicAuthGuard)
+  @Put('order/:id/status')
+  updateOrderStatus(
+    @Param('id') id: string,
+    @Body() body: { status: string; comment?: string },
+  ): Promise<Order> {
+    return this.orderService.updateStatus(id, body.status as never, body.comment);
+  }
+
+  @UseGuards(BasicAuthGuard)
+  @Delete('order/:id')
+  @HttpCode(HttpStatus.OK)
+  async deleteOrder(@Param('id') id: string) {
+    await this.orderService.remove(id);
   }
 }
