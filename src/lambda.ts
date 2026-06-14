@@ -1,5 +1,5 @@
 import { Handler } from 'aws-lambda';
-import serverlessExpress from '@codegenie/serverless-express';
+import { configure as serverlessExpress } from '@codegenie/serverless-express';
 import { createNestApp } from './bootstrap';
 
 let cachedHandler: Handler;

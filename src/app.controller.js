@@ -72,6 +72,7 @@ __decorate([
 ], AppController.prototype, "getProfile", null);
 exports.AppController = AppController = __decorate([
     (0, common_1.Controller)(),
+    __param(0, (0, common_1.Inject)(auth_1.AuthService)),
     __metadata("design:paramtypes", [auth_1.AuthService])
 ], AppController);
 //# sourceMappingURL=app.controller.js.map

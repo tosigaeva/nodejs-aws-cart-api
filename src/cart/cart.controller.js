@@ -106,6 +106,8 @@ __decorate([
 ], CartController.prototype, "getOrder", null);
 exports.CartController = CartController = __decorate([
     (0, common_1.Controller)('api/profile/cart'),
+    __param(0, (0, common_1.Inject)(services_1.CartService)),
+    __param(1, (0, common_1.Inject)(order_1.OrderService)),
     __metadata("design:paramtypes", [services_1.CartService,
         order_1.OrderService])
 ], CartController);

@@ -8,7 +8,7 @@ const handler = async (event, context, callback) => {
     if (!cachedHandler) {
         const app = await (0, bootstrap_1.createNestApp)();
         await app.init();
-        cachedHandler = (0, serverless_express_1.default)({
+        cachedHandler = (0, serverless_express_1.configure)({
             app: app.getHttpAdapter().getInstance(),
         });
     }
