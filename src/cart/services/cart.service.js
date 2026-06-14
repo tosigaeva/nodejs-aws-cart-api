@@ -9,30 +9,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CartService = void 0;
 const common_1 = require("@nestjs/common");
 const node_crypto_1 = require("node:crypto");
-const pg_1 = require("pg");
+const database_1 = require("../../database");
 const models_1 = require("../models");
 let CartService = class CartService {
-    constructor() {
-        var _a;
-        this.pool = new pg_1.Pool({
-            host: process.env.DB_HOST,
-            port: Number((_a = process.env.DB_PORT) !== null && _a !== void 0 ? _a : 5432),
-            database: process.env.DB_NAME,
-            user: process.env.DB_USER,
-            password: process.env.DB_PASSWORD,
-            ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
-        });
-    }
-    assertDatabaseConfig() {
-        const requiredVariables = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
-        const missingVariables = requiredVariables.filter((key) => !process.env[key]);
-        if (missingVariables.length > 0) {
-            throw new Error(`Missing database configuration: ${missingVariables.join(', ')}`);
-        }
-    }
     async getClient() {
-        this.assertDatabaseConfig();
-        return this.pool.connect();
+        return (0, database_1.getDbClient)();
     }
     mapCart(rows) {
         if (rows.length === 0) {
@@ -179,6 +160,27 @@ let CartService = class CartService {
         const client = await this.getClient();
         try {
             await client.query('DELETE FROM carts WHERE user_id = $1 AND status = $2', [userId, models_1.CartStatuses.OPEN]);
+        }
+        finally {
+            client.release();
+        }
+    }
+    async checkoutByUserId(userId, createOrder) {
+        const client = await this.getClient();
+        try {
+            await client.query('BEGIN');
+            const cart = await this.findByUserIdWithClient(client, userId);
+            if (!(cart && cart.items.length)) {
+                return null;
+            }
+            const order = await createOrder(client, cart);
+            await client.query('UPDATE carts SET status = $1, updated_at = $2 WHERE id = $3', [models_1.CartStatuses.ORDERED, new Date(), cart.id]);
+            await client.query('COMMIT');
+            return order;
+        }
+        catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
         }
         finally {
             client.release();

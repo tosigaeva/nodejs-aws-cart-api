@@ -1,15 +1,19 @@
-import { Address, OrderStatus } from '../type';
+import { Address, OrderStatus, Payment } from '../type';
 export type Order = {
     id?: string;
     userId: string;
-    items: Array<{
+    cartId: string;
+    payment: Payment;
+    delivery: Address;
+    comments: string;
+    status: OrderStatus;
+    total: number;
+    items?: Array<{
         productId: string;
         count: number;
     }>;
-    cartId: string;
-    address: Address;
     statusHistory: Array<{
-        status: OrderStatus.Open;
+        status: OrderStatus;
         timestamp: number;
         comment: string;
     }>;

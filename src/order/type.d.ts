@@ -12,6 +12,7 @@ export type Address = {
     lastName: string;
     comment: string;
 };
+export type Payment = Record<string, unknown>;
 export type CreateOrderDto = {
     items: Array<{
         productId: string;
@@ -23,6 +24,7 @@ export type CreateOrderDto = {
         lastName: string;
         firstName: string;
     };
+    payment?: Payment;
 };
 export type PutCartPayload = {
     product: {
@@ -41,5 +43,6 @@ export type CreateOrderPayload = {
         count: number;
     }>;
     address: Address;
+    payment?: Payment;
     total: number;
 };

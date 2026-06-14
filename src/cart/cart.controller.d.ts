@@ -11,7 +11,7 @@ export declare class CartController {
     updateUserCart(req: AppRequest, body: PutCartPayload): Promise<CartItem[]>;
     clearUserCart(req: AppRequest): Promise<void>;
     checkout(req: AppRequest, body: CreateOrderDto): Promise<{
-        order: Order;
+        order: unknown;
     }>;
-    getOrder(): Order[];
+    getOrder(): Promise<Order[]>;
 }

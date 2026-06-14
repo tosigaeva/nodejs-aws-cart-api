@@ -40,19 +40,24 @@ let CartController = class CartController {
         if (!(cart && cart.items.length)) {
             throw new common_1.BadRequestException('Cart is empty');
         }
-        const { id: cartId, items } = cart;
-        const total = (0, models_rules_1.calculateCartTotal)(items);
-        const order = this.orderService.create({
-            userId,
-            cartId,
-            items: items.map(({ product, count }) => ({
-                productId: product.id,
-                count,
-            })),
-            address: body.address,
-            total,
+        const order = await this.cartService.checkoutByUserId(userId, (client, userCart) => {
+            const { id: cartId, items } = userCart;
+            const total = (0, models_rules_1.calculateCartTotal)(items);
+            return this.orderService.create({
+                userId,
+                cartId,
+                items: items.map(({ product, count }) => ({
+                    productId: product.id,
+                    count,
+                })),
+                address: body.address,
+                payment: body.payment,
+                total,
+            }, client);
         });
-        await this.cartService.removeByUserId(userId);
+        if (!order) {
+            throw new common_1.BadRequestException('Cart is empty');
+        }
         return {
             order,
         };
@@ -102,7 +107,7 @@ __decorate([
     (0, common_1.Get)('order'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Array)
+    __metadata("design:returntype", Promise)
 ], CartController.prototype, "getOrder", null);
 exports.CartController = CartController = __decorate([
     (0, common_1.Controller)('api/profile/cart'),

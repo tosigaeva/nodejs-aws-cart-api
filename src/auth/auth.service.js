@@ -21,16 +21,16 @@ let AuthService = class AuthService {
         this.usersService = usersService;
         this.jwtService = jwtService;
     }
-    register(payload) {
-        const user = this.usersService.findOne(payload.name);
+    async register(payload) {
+        const user = await this.usersService.findOne(payload.name);
         if (user) {
             throw new common_1.BadRequestException('User with such name already exists');
         }
-        const { id: userId } = this.usersService.createOne(payload);
+        const { id: userId } = await this.usersService.createOne(payload);
         return { userId };
     }
-    validateUser(name, password) {
-        const user = this.usersService.findOne(name);
+    async validateUser(name, password) {
+        const user = await this.usersService.findOne(name);
         if (user) {
             return user;
         }

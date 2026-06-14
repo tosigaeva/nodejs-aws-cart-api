@@ -34,7 +34,7 @@ let BasicStrategy = class BasicStrategy extends (0, passport_1.PassportStrategy)
         this.authService = authService;
     }
     async validate(username, pass) {
-        const user = this.authService.validateUser(username, pass);
+        const user = await this.authService.validateUser(username, pass);
         if (!user) {
             throw new common_1.UnauthorizedException();
         }

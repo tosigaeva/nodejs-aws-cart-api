@@ -9,10 +9,10 @@ export declare class AuthService {
     private usersService;
     private jwtService;
     constructor(usersService: UsersService, jwtService: JwtService);
-    register(payload: User): {
+    register(payload: User): Promise<{
         userId: string;
-    };
-    validateUser(name: string, password: string): User;
+    }>;
+    validateUser(name: string, password: string): Promise<User>;
     login(user: User, type: 'jwt' | 'basic' | 'default'): TokenResponse;
     loginJWT(user: User): {
         token_type: string;

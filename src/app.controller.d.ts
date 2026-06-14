@@ -9,9 +9,9 @@ export declare class AppController {
         statusCode: HttpStatus;
         message: string;
     };
-    register(body: User): {
+    register(body: User): Promise<{
         userId: string;
-    };
+    }>;
     login(req: AppRequest): Promise<{
         token_type: string;
         access_token: string;

@@ -1,8 +1,7 @@
+import { PoolClient } from 'pg';
 import { Cart } from '../models';
 import { PutCartPayload } from 'src/order/type';
 export declare class CartService {
-    private readonly pool;
-    private assertDatabaseConfig;
     private getClient;
     private mapCart;
     private findByUserIdWithClient;
@@ -12,4 +11,5 @@ export declare class CartService {
     findOrCreateByUserId(userId: string): Promise<Cart>;
     updateByUserId(userId: string, payload: PutCartPayload): Promise<Cart>;
     removeByUserId(userId: string): Promise<void>;
+    checkoutByUserId(userId: string, createOrder: (client: PoolClient, cart: Cart) => Promise<unknown>): Promise<unknown>;
 }

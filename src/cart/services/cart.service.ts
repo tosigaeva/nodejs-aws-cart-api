@@ -1,33 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { Pool, PoolClient } from 'pg';
+import { PoolClient } from 'pg';
+import { getDbClient } from '../../database';
 import { Cart, CartStatuses } from '../models';
 import { PutCartPayload } from 'src/order/type';
 
 @Injectable()
 export class CartService {
-  private readonly pool = new Pool({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT ?? 5432),
-    database: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
-  });
-
-  private assertDatabaseConfig() {
-    const requiredVariables = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
-    const missingVariables = requiredVariables.filter((key) => !process.env[key]);
-
-    if (missingVariables.length > 0) {
-      throw new Error(`Missing database configuration: ${missingVariables.join(', ')}`);
-    }
-  }
-
   private async getClient(): Promise<PoolClient> {
-    this.assertDatabaseConfig();
-
-    return this.pool.connect();
+    return getDbClient();
   }
 
   private mapCart(rows): Cart {
@@ -206,6 +187,37 @@ export class CartService {
         'DELETE FROM carts WHERE user_id = $1 AND status = $2',
         [userId, CartStatuses.OPEN],
       );
+    } finally {
+      client.release();
+    }
+  }
+
+  async checkoutByUserId(
+    userId: string,
+    createOrder: (client: PoolClient, cart: Cart) => Promise<unknown>,
+  ) {
+    const client = await this.getClient();
+
+    try {
+      await client.query('BEGIN');
+      const cart = await this.findByUserIdWithClient(client, userId);
+
+      if (!(cart && cart.items.length)) {
+        return null;
+      }
+
+      const order = await createOrder(client, cart);
+
+      await client.query(
+        'UPDATE carts SET status = $1, updated_at = $2 WHERE id = $3',
+        [CartStatuses.ORDERED, new Date(), cart.id],
+      );
+      await client.query('COMMIT');
+
+      return order;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
     } finally {
       client.release();
     }

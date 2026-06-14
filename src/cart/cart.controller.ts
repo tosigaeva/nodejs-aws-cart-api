@@ -70,19 +70,26 @@ export class CartController {
       throw new BadRequestException('Cart is empty');
     }
 
-    const { id: cartId, items } = cart;
-    const total = calculateCartTotal(items);
-    const order = this.orderService.create({
-      userId,
-      cartId,
-      items: items.map(({ product, count }) => ({
-        productId: product.id,
-        count,
-      })),
-      address: body.address,
-      total,
+    const order = await this.cartService.checkoutByUserId(userId, (client, userCart) => {
+      const { id: cartId, items } = userCart;
+      const total = calculateCartTotal(items);
+
+      return this.orderService.create({
+        userId,
+        cartId,
+        items: items.map(({ product, count }) => ({
+          productId: product.id,
+          count,
+        })),
+        address: body.address,
+        payment: body.payment,
+        total,
+      }, client);
     });
-    await this.cartService.removeByUserId(userId);
+
+    if (!order) {
+      throw new BadRequestException('Cart is empty');
+    }
 
     return {
       order,
@@ -91,7 +98,7 @@ export class CartController {
 
   @UseGuards(BasicAuthGuard)
   @Get('order')
-  getOrder(): Order[] {
+  getOrder(): Promise<Order[]> {
     return this.orderService.getAll();
   }
 }
