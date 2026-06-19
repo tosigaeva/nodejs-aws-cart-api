@@ -1,30 +1,45 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { getDbClient } from '../../database';
 import { User } from '../models';
 
 @Injectable()
 export class UsersService {
-  private readonly users: Record<string, User>;
+  async findOne(name: string): Promise<User> {
+    const client = await getDbClient();
 
-  constructor() {
-    this.users = {};
-  }
+    try {
+      const { rows } = await client.query(
+        'SELECT id, name, email, password FROM users WHERE name = $1',
+        [name],
+      );
 
-  findOne(name: string): User {
-    for (const id in this.users) {
-      if (this.users[id].name === name) {
-        return this.users[id];
-      }
+      return rows[0];
+    } finally {
+      client.release();
     }
-    return;
   }
 
-  createOne({ name, password }: User): User {
+  async createOne({ name, email, password }: User): Promise<User> {
+    const client = await getDbClient();
     const id = randomUUID();
-    const newUser = { id, name, password };
 
-    this.users[id] = newUser;
+    try {
+      const { rows } = await client.query(
+        `
+          INSERT INTO users (id, name, email, password)
+          VALUES ($1, $2, $3, $4)
+          ON CONFLICT (name) DO UPDATE SET
+            email = COALESCE(EXCLUDED.email, users.email),
+            password = EXCLUDED.password
+          RETURNING id, name, email, password
+        `,
+        [id, name, email ?? null, password],
+      );
 
-    return newUser;
+      return rows[0];
+    } finally {
+      client.release();
+    }
   }
 }

@@ -1,5 +1,54 @@
 # nodejs-aws-cart-api
 
+## Task 8: RDS Cart Service
+
+This cart API is wrapped for AWS Lambda with AWS CDK and stores cart data in PostgreSQL RDS.
+
+### AWS resources
+
+- `CartServiceStack`
+- Lambda function `cartApiHandler`
+- API Gateway proxy API for the Nest.js application
+
+### PostgreSQL setup
+
+Create a PostgreSQL RDS instance, then execute:
+
+```sql
+\i sql/schema.sql
+\i sql/seed.sql
+```
+
+The required tables are:
+
+- `carts`
+- `cart_items`
+
+`cart_items` also stores product title, description, and price so the existing frontend cart response keeps the original product shape.
+
+### Environment
+
+Create `.env` from `env.example`:
+
+```env
+DB_HOST=your-rds-endpoint.eu-central-1.rds.amazonaws.com
+DB_PORT=5432
+DB_NAME=postgres
+DB_USER=postgres
+DB_PASSWORD=your-password
+DB_SSL=true
+```
+
+### CDK commands
+
+```bash
+npm run build
+npm run synth
+npm run deploy
+```
+
+After deployment, use the `CartApiUrl` stack output as the frontend cart API URL.
+
 ## Installation
 
 ```bash
@@ -80,4 +129,3 @@ if command failed make script executable
 ```bash
 chmod +x ./get-token.sh
 ```
-
