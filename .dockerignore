@@ -1,0 +1,29 @@
+# Dependencies are installed inside Docker layers from package-lock.json.
+# Sending local node_modules would make the context huge and break reproducibility.
+node_modules
+
+# Build output is generated inside the build stage.
+# Keeping local dist out of context prevents stale compiled files.
+dist
+
+# CDK output is unrelated to the Elastic Beanstalk Docker deployment and can be large.
+cdk.out
+
+# Test/coverage artifacts are not needed at runtime.
+coverage
+
+# Local AWS/Elastic Beanstalk metadata and IDE files are not part of the image.
+.elasticbeanstalk
+.git
+.idea
+.junie
+
+# Local environment files can contain secrets. EB env vars should be passed with --envvars.
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files change frequently and should not invalidate Docker cache.
+*.log
+npm-debug.log*
+.DS_Store
